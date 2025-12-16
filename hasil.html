@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Diagnosis Cabai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'chili-primary': '#16a34a',
+                        'chili-dark': '#138a3f',
+                        'chili-light': '#D1FAE5',
+                        'accent': '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .border-chili { border-color: #16a34a; }
+        .text-chili-primary { color: #16a34a; }
+        .bg-chili-primary { background-color: #16a34a; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+<!-- HEADER / NAVBAR -->
+<header class="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-md">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-3">
+    <a href="index.html" class="flex items-center gap-2 text-xl font-bold">
+      <span class="w-8 h-8 rounded-lg grid place-items-center bg-chili-primary text-white font-bold">C</span>
+      <span>Sistem Pakar Cabai</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-3">
+      <a href="rules.html" class="px-4 py-2 border border-gray-300 bg-gray-50 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition duration-150">Mulai Diagnosis</a>
+      <a href="admin.html" class="px-4 py-2 border border-gray-300 bg-gray-50 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition duration-150">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-chili-primary mb-6">Hasil Analisis Penyakit Cabai</h1>
+        <p class="text-gray-600 mb-6">Diagnosis ini didasarkan pada perhitungan Persentase Kecocokan.</p>
+
+        <div id="resultsContainer" class="space-y-6">
+            <p id="loadingStatus" class="text-center text-gray-500">Memuat hasil...</p>
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-3 items-center border-t pt-4">
+            <a href="rules.html" class="px-4 py-2 text-chili-primary border border-chili-primary rounded hover:bg-gray-100 transition">
+                🔄 Kembali ke Diagnosis
+            </a>
+            <a href="index.html" class="px-4 py-2 bg-chili-primary text-white rounded hover:bg-chili-dark transition">
+                🏠 Beranda
+            </a>
+        </div>
+    </div>
+
+</main>
+
+<footer class="border-t border-gray-200 py-4 text-sm text-gray-500 text-center">
+    <p>© <span id="year"></span> Sistem Pakar Cabai</p>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const resultsContainer = document.getElementById('resultsContainer');
+    const loadingStatus = document.getElementById('loadingStatus');
+    const resultData = JSON.parse(localStorage.getItem('diagnosisResult'));
+
+    if (!resultData || !resultData.diagnoses || resultData.diagnoses.length === 0) {
+        loadingStatus.textContent = 'Tidak ditemukan penyakit yang cocok dengan gejala yang dipilih.';
+        return;
+    }
+
+    loadingStatus.classList.add('hidden');
+
+    const sortedDiagnoses = resultData.diagnoses.sort((a, b) => b.confidence - a.confidence);
+
+    sortedDiagnoses.forEach(diag => {
+        const confidence = diag.confidence ? (diag.confidence * 100).toFixed(2) : '0.00';
+
+        const resultHtml = `
+            <div class="border-2 border-chili p-6 rounded-lg shadow-md bg-chili-light">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
+                    <h2 class="text-xl font-bold text-chili-primary">
+                        🦠 ${diag.name || 'Nama Penyakit Tidak Tersedia'} (${diag.code || 'P??'})
+                    </h2>
+                    <span class="text-2xl font-extrabold text-chili-primary">${confidence}%</span>
+                </div>
+
+                <div class="mt-4 border-t pt-3">
+                    <h3 class="font-semibold text-gray-800 mb-2">Deskripsi Penyakit</h3>
+                    <p class="text-sm text-gray-700">${diag.description || 'Tidak ada deskripsi tersedia.'}</p>
+                </div>
+
+                <div class="mt-4 border-t pt-3">
+                    <h3 class="font-semibold text-gray-800 mb-2">Solusi & Penanganan</h3>
+                    <p class="text-sm text-gray-700">${diag.solution || 'Tidak ada solusi tersedia.'}</p>
+                </div>
+            </div>
+        `;
+        resultsContainer.innerHTML += resultHtml;
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Sistem Pakar Cabai</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#16A34A',
+                        primaryDark: '#15803D', // Header Color
+                        soft: '#F0FDF4', // Badge Background
+                        'chili-primary': '#DC2626',
+                        'chili-dark': '#B91C1C',
+                        danger: '#EF4444'
+                    },
+                    boxShadow: {
+                        card: '0 8px 24px rgba(0,0,0,.08)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Navigasi Sidebar */
+        .tab-button {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #4B5563;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+        }
+
+        .tab-button i {
+            color: #6B7280;
+            transition: color 0.2s;
+        }
+
+        .tab-button:hover {
+            background: #F0FDF4;
+            color: #15803D;
+        }
+
+        .tab-active {
+            background: #16A34A;
+            color: #fff;
+            box-shadow: 0 4px 8px rgba(22, 163, 74, 0.2);
+        }
+
+        .tab-active i {
+            color: #fff;
+        }
+
+        #tabGejala.tab-active i { color: #FCD34D; }
+        #tabAturan.tab-active i { color: #F87171; }
+
+        /* TABEL FINAL STYLE */
+        th {
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            padding: 1.5rem 1.25rem; 
+            text-transform: uppercase;
+            color: #FFFFFF;
+        }
+        
+        /* Gaya Baris Data */
+        td {
+            font-size: 1rem;
+            padding: 1.5rem 1.25rem; 
+            border-bottom: 1px solid #E5E7EB;
+            vertical-align: top; 
+            color: #374151;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+        
+        /* Hilangkan border bawah pada baris terakhir */
+        #tablePenyakitBody tr:last-child td,
+        #tableGejalaBody tr:last-child td,
+        #tableAturanBody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* === PERBAIKAN KRITIS: STYLING KOLOM AKSI === */
+        /* Rata tengah konten kolom Aksi di semua tabel */
+        #tablePenyakitBody td:last-child,
+        #tableGejalaBody td:last-child {
+            text-align: center; 
+            vertical-align: middle; 
+            white-space: nowrap; /* Mencegah tombol pindah baris */
+        }
+        
+        /* Gaya Tombol Aksi di dalam Tabel */
+        .action-btn {
+            display: inline-flex; 
+            align-items: center;
+            justify-content: center;
+            width: 36px; 
+            height: 36px;
+            margin: 0 2px; 
+            padding: 0; 
+            border-radius: 9999px; 
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .action-btn.edit:hover {
+            background-color: #F0FDF4; 
+        }
+        .action-btn.delete:hover {
+            background-color: #FEF2F2; 
+        }
+        /* ============================================== */
+
+        /* Kelas Baru untuk Badge Kode Data */
+        .code-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            font-weight: 800;
+            color: #15803D;
+            background-color: #F0FDF4;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+            margin-top: 0.2rem; 
+            margin-bottom: 0.2rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.6);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-box {
+            background: white;
+            margin: 5% auto;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 900px;
+            box-shadow: 0 15px 30px rgba(0,0,0,.35);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+<header class="fixed top-0 inset-x-0 h-16 bg-white border-b shadow-sm z-50">
+    <div class="max-w-7xl mx-auto h-full flex items-center justify-between px-6">
+        <a href="index.html" class="flex items-center gap-2 font-bold text-xl text-primaryDark tracking-wider">
+            <div class="w-7 h-7 bg-primary text-white rounded-lg flex items-center justify-center text-sm shadow-md">C</div>
+            <span class="hidden sm:inline">ADMIN SISTEM PAKAR CABAI</span>
+            <span class="sm:hidden">SP Cabai</span>
+        </a>
+
+        <a href="index.html"
+           class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-lg border text-sm font-semibold hover:bg-gray-200">
+            <i class="fa fa-arrow-right-from-bracket text-xs"></i> Ke Diagnosis
+        </a>
+    </div>
+</header>
+
+<div class="flex max-w-7xl mx-auto pt-20"> 
+
+    <aside class="w-64 pl-6 pr-4">
+        <div class="bg-white rounded-xl shadow-card p-4 sticky top-20 border">
+            <p class="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">Navigasi Data</p>
+
+            <button id="tabPenyakit" onclick="showTab('penyakit')" class="tab-button w-full tab-active">
+                <i class="fa fa-virus w-5 text-center"></i> Penyakit
+            </button>
+
+            <button id="tabGejala" onclick="showTab('gejala')" class="tab-button w-full">
+                <i class="fa fa-eye w-5 text-center"></i> Gejala
+            </button>
+
+            <button id="tabAturan" onclick="showTab('aturan')" class="tab-button w-full">
+                <i class="fa fa-project-diagram w-5 text-center"></i> Aturan
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 pr-6 pl-4 pb-10">
+        <h1 class="text-3xl font-extrabold mb-1">Manajemen Basis Pengetahuan</h1>
+        <p class="text-gray-500 mb-6">
+            Kelola data penyakit, gejala, dan relasi aturan <b>IF Gejala THEN Penyakit</b>.
+        </p>
+
+        <div id="adminMessage" class="hidden"></div>
+
+        <section id="penyakit" class="tab-pane">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-primaryDark">Daftar Penyakit</h2>
+                <button onclick="showForm('formPenyakit', false)" 
+                    class="px-5 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primaryDark transition duration-150 shadow-lg shadow-primary/20">
+                    <i class="fa fa-plus mr-1"></i> Tambah Penyakit
+                </button>
+            </div>
+
+            <div id="formPenyakit" class="hidden bg-white rounded-2xl shadow-card p-6 mb-6 border border-soft">
+                <h3 id="formPenyakitTitle" class="font-extrabold text-lg mb-4 text-primaryDark border-b pb-2"></h3>
+                <form id="addPenyakitForm">
+                    <input type="hidden" id="editPenyakitCode"> 
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="font-semibold text-sm">Kode (Contoh: P01)</label>
+                            <input id="kodeP" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" required>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="font-semibold text-sm">Nama Penyakit</label>
+                            <input id="namaP" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" required>
+                        </div>
+                    </div>
+
+                    <label class="font-semibold text-sm block mt-3">Deskripsi</label>
+                    <textarea id="deskripsiP" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" rows="2" required></textarea>
+
+                    <label class="font-semibold text-sm block mt-3">Solusi</label>
+                    <textarea id="solusiP" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" rows="2" required></textarea>
+
+                    <div class="flex gap-3 mt-4">
+                        <button type="submit" class="px-5 py-2 bg-primary text-white rounded font-bold hover:bg-primaryDark transition duration-150 shadow-md">Simpan Data</button>
+                        <button type="button" onclick="hideForm('formPenyakit')" class="px-5 py-2 bg-gray-200 rounded font-bold hover:bg-gray-300 transition duration-150">Batal</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-card overflow-x-auto border border-gray-100">
+                <table class="w-full whitespace-normal">
+                    <thead class="bg-primaryDark border-b-2 border-primary">
+                        <tr>
+                            <th class="px-5 py-6 text-left w-20">Kode</th>
+                            <th class="px-5 py-6 text-left">Nama</th>
+                            <th class="px-5 py-6 text-left w-2/5">Deskripsi & Solusi</th>
+                            <th class="px-5 py-6 text-center w-28">Aksi</th> </tr>
+                    </thead>
+                    <tbody id="tablePenyakitBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="gejala" class="tab-pane hidden mt-10">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-primaryDark">Daftar Gejala</h2>
+                <button onclick="showForm('formGejala', false)" 
+                    class="px-5 py-2 bg-primary text-white rounded-xl font-bold hover:bg-primaryDark transition duration-150 shadow-lg shadow-primary/20">
+                    <i class="fa fa-plus mr-1"></i> Tambah Gejala
+                </button>
+            </div>
+
+            <div id="formGejala" class="hidden bg-white rounded-2xl shadow-card p-6 mb-6 border border-soft">
+                <h3 id="formGejalaTitle" class="font-extrabold text-lg mb-4 text-primaryDark border-b pb-2"></h3>
+                <form id="addGejalaForm">
+                    <input type="hidden" id="editGejalaCode"> 
+
+                    <div class="grid grid-cols-4 gap-4">
+                        <div>
+                            <label class="font-semibold text-sm">Kode (Contoh: G05)</label>
+                            <input id="kodeG" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" required>
+                        </div>
+                        <div class="col-span-3">
+                            <label class="font-semibold text-sm">Deskripsi Gejala</label>
+                            <input id="namaG" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" required>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="font-semibold text-sm">Kategori Gejala (Contoh: Daun, Buah, Batang/Akar)</label>
+                        <input id="gejalaCategory" class="w-full p-2 border rounded mt-1 focus:border-primary focus:ring-primary" placeholder="Masukkan Kategori Gejala" required>
+                    </div>
+                    <div class="flex gap-3 mt-4">
+                        <button type="submit" class="px-5 py-2 bg-primary text-white rounded font-bold hover:bg-primaryDark transition duration-150 shadow-md">Simpan Data</button>
+                        <button type="button" onclick="hideForm('formGejala')" class="px-5 py-2 bg-gray-200 rounded font-bold hover:bg-gray-300 transition duration-150">Batal</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-card overflow-x-auto border border-gray-100">
+                <table class="w-full">
+                    <thead class="bg-primaryDark border-b-2 border-primary">
+                        <tr>
+                            <th class="px-5 py-6 text-left w-20">Kode</th>
+                            <th class="px-5 py-6 text-left">Deskripsi</th>
+                            <th class="px-5 py-6 text-left w-40">Kategori</th> <th class="px-5 py-6 text-center w-28">Aksi</th> 
+                        </tr>
+                    </thead>
+                    <tbody id="tableGejalaBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="aturan" class="tab-pane hidden mt-10">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-primaryDark">Relasi Aturan (IF Gejala THEN Penyakit)</h2>
+                <button onclick="openRulesModal()" class="px-5 py-2 bg-chili-primary text-white rounded-xl font-bold hover:bg-chili-dark transition duration-150 shadow-lg shadow-chili-primary/30">
+                    <i class="fa fa-pen mr-1"></i> Edit Relasi Aturan
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-card overflow-x-auto border border-gray-100">
+                <table class="w-full whitespace-normal">
+                    <thead class="bg-primaryDark border-b-2 border-primary">
+                        <tr>
+                            <th class="px-5 py-6 text-left w-1/4">Penyakit (THEN)</th>
+                            <th class="px-5 py-6 text-left w-auto">Gejala Terkait (IF)</th>
+                            <th class="px-5 py-6 text-center w-32">Jumlah Gejala</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableAturanBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <div id="rulesModal" class="modal hidden">
+            <div class="modal-box mt-8">
+                <div class="flex justify-between mb-4 border-b pb-2">
+                    <h3 class="font-extrabold text-chili-dark text-xl">Kelola Aturan Penyakit</h3>
+                    <button type="button" onclick="closeRulesModal()" class="text-3xl text-gray-500 hover:text-gray-900">&times;</button>
+                </div>
+
+                <form id="editRulesForm">
+                    <label class="font-semibold text-sm block mb-1">Pilih Penyakit (THEN)</label>
+                    <select id="penyakitSelector" class="w-full p-2 border rounded mb-4 focus:border-chili-primary focus:ring-chili-primary">
+                        <option value="">-- Pilih Penyakit --</option>
+                    </select>
+
+                    <p class="text-sm font-semibold block mb-2 text-gray-700">Pilih Gejala Terkait (IF):</p>
+                    
+                    <div class="p-4 bg-gray-100 rounded-lg border border-gray-300">
+                        <p class="text-xs italic text-gray-500 mb-2">Check/Uncheck gejala yang relevan dengan penyakit yang dipilih di atas.</p>
+                        <div id="gejalaCheckboxes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-2">
+                            </div>
+                    </div>
+
+                    <div class="flex justify-end mt-6 gap-3">
+                        <button type="button" onclick="closeRulesModal()" class="px-5 py-2 bg-gray-200 rounded-lg font-bold hover:bg-gray-300 transition duration-150">Batal</button>
+                        <button id="saveRulesButton" type="submit" class="px-6 py-2 bg-chili-primary text-white rounded-lg font-bold hover:bg-chili-dark transition duration-150 shadow-md shadow-chili-primary/30">
+                            <i class="fa fa-save mr-1"></i> Simpan Aturan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="admin.js"></script>
+
+</body>
+</html>

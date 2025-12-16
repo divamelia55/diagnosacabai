@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sistem Pakar Penyakit Cabai — Selamat Datang</title>
+    <meta name="description" content="Sistem pakar untuk membantu diagnosa penyakit pada tanaman cabai secara cepat, mudah, dan akurat." />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Konfigurasi Tailwind CSS (Menyesuaikan theme di file lain)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'chili-primary': '#16a34a', // Primary Green
+                        'chili-dark': '#138a3f',
+                        'chili-light': '#D1FAE5',
+                        'accent': '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+      /* Style asli dari Anda, digabungkan dengan utility Tailwind agar bersih */
+      :root {
+        --primary: #16a34a;
+        --radius: 0.75rem;
+      }
+      .hero {
+        /* Memanggil gambar yang sama seperti di screenshot */
+        background: url('bg.jpg') center/cover no-repeat;
+        color: white;
+        position: relative;
+        min-height: 80vh; /* Agar Hero terlihat tinggi */
+        display: flex;
+        align-items: center;
+        padding-top: 5rem;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .hero .content {
+        position: relative;
+        z-index: 1;
+      }
+      @media (min-width: 768px) {
+        .grid.features { grid-template-columns: repeat(3, 1fr); }
+      }
+    </style>
+  </head>
+
+  <body class="bg-white text-gray-900 font-sans">
+    <header class="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-md">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-3">
+        <a href="#" class="flex items-center gap-2 text-xl font-bold">
+          <span class="w-8 h-8 rounded-lg grid place-items-center bg-chili-primary text-white font-bold">C</span>
+          <span>Sistem Pakar Cabai</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-3">
+          <a href="#fitur" class="px-3 py-2 text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition duration-150">Tentang</a>
+          <a href="rules.html" class="px-4 py-2 border border-gray-300 bg-gray-50 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition duration-150">Mulai</a>
+          <a href="admin.html" class="px-4 py-2 border border-gray-300 bg-gray-50 text-gray-800 rounded-lg font-medium hover:bg-gray-200 transition duration-150">Admin</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-10 content">
+          
+          <div class="max-w-xl">
+            <span class="inline-flex items-center gap-2 text-sm bg-white/20 px-3 py-1.5 rounded-full mb-3">
+                <span class="w-2 h-2 rounded-full bg-accent"></span> Selamat datang
+            </span>
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-4 leading-tight">Diagnosa penyakit cabai lebih cepat dan akurat</h1>
+            <p class="text-xl text-gray-200 mb-8">Sistem pakar ini membantu Anda mengenali penyakit tanaman cabai hanya dengan menjawab beberapa pertanyaan sederhana.</p>
+            
+            <a href="diagnosa.html" class="bg-chili-primary text-white font-semibold py-3 px-6 rounded-lg hover:bg-chili-dark transition duration-150 inline-flex items-center gap-2 text-lg shadow-lg">
+                Mulai Diagnosis Sekarang &raquo;
+            </a>
+
+          </div>
+        </div>
+      </section>
+
+      <section id="fitur" class="py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">Kenapa Sistem Ini?</h2>
+          <p class="text-gray-600 max-w-2xl mb-8">Dirancang untuk membantu pekebun mengenali penyakit tanaman cabai secara cepat dan mudah.</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <article class="p-4 bg-gray-50 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition duration-200">
+              <h3 class="text-lg font-semibold text-gray-700 mb-1">Cepat & Akurat</h3>
+              <p class="text-sm text-gray-500">Dapatkan hasil diagnosa awal hanya dalam beberapa detik.</p>
+            </article>
+            <article class="p-4 bg-gray-50 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition duration-200">
+              <h3 class="text-lg font-semibold text-gray-700 mb-1">Mudah Digunakan</h3>
+              <p class="text-sm text-gray-500">Jawab pertanyaan singkat seputar gejala yang terlihat.</p>
+            </article>
+            <article class="p-4 bg-gray-50 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition duration-200">
+              <h3 class="text-lg font-semibold text-gray-700 mb-1">Panduan Jelas</h3>
+              <p class="text-sm text-gray-500">Langsung tampil rekomendasi penyakit dan cara penanganannya.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="mulai" class="py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-chili-light border border-chili-primary/50 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-gray-800 m-0">Siap memulai diagnosa?</h2>
+              <p class="text-gray-600 m-0 mt-1">Langsung klik tombol di bawah untuk mulai proses diagnosa penyakit cabai Anda.</p>
+            </div>
+            <a href="diagnosa.html" class="bg-chili-primary text-white font-semibold py-3 px-6 rounded-lg hover:bg-chili-dark transition duration-150">
+                Mulai Sekarang
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-gray-200 py-4 text-sm text-gray-500 text-center">
+      <p>© <span id="year"></span> Sistem Pakar Cabai</p>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>

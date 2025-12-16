@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar Diagnosis Cabai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'chili-primary': '#16a34a',
+                        'chili-dark': '#138a3f',
+                        'chili-light': '#D1FAE5',
+                        'accent': '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .checkbox-label:has(input[type="checkbox"]:checked) {
+            border-color: #16a34a;
+            background-color: #d1fae5;
+        }
+        .checkbox-label { transition: all 0.2s; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+<!-- HEADER / NAVBAR -->
+<header class="sticky top-0 z-10 bg-white border-b border-gray-200 shadow-md">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-3">
+    <a href="index.html" class="flex items-center gap-2 text-xl font-bold">
+      <span class="w-8 h-8 rounded-lg grid place-items-center bg-chili-primary text-white font-bold">C</span>
+      <span>Sistem Pakar Cabai</span>
+    </a>
+    <nav class="hidden md:flex items-center gap-3">
+      <a href="rules.html" class="px-4 py-2 bg-chili-primary text-white rounded-lg font-medium hover:bg-chili-dark transition duration-150">
+        Diagnosis
+      </a>
+      <a href="admin.html" class="px-4 py-2 border border-chili-primary text-chili-primary rounded-lg font-medium hover:bg-chili-light transition duration-150">
+        Admin
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main class="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg">
+        <h1 class="text-3xl font-bold text-chili-primary mb-6">Diagnosa Penyakit Cabai</h1>
+        <p class="text-gray-600 mb-4">Pilih semua gejala yang ditemukan pada tanaman cabai Anda:</p>
+
+        <p id="statusMessage" class="text-center text-gray-500 italic mb-4">Memuat Gejala dari database...</p>
+
+        <div id="symptomsGroupContainer">
+            <div id="group-daun"></div>
+            <div id="group-buah"></div>
+            <div id="group-lain"></div>
+        </div>
+
+        <p id="errorMsg" class="hidden text-red-600 mt-4 font-semibold">
+            ⚠️ Minimal pilih satu gejala untuk memulai diagnosis.
+        </p>
+
+        <div class="flex justify-between items-center mt-6">
+            <a href="admin.html" class="text-sm text-chili-primary hover:underline font-semibold">Area Admin</a>
+            <button id="diagnoseBtn" class="px-6 py-3 bg-chili-primary text-white rounded font-bold hover:bg-chili-dark transition duration-200">
+                Proses Diagnosis »
+            </button>
+        </div>
+    </div>
+</main>
+
+<footer class="border-t border-gray-200 py-4 text-sm text-gray-500 text-center">
+    <p>© <span id="year"></span> Sistem Pakar Cabai</p>
+</footer>
+
+<script>
+const API_URL = ''; // Sesuaikan jika server di subpath
+
+async function loadSymptoms() {
+    const statusMsg = document.getElementById('statusMessage');
+    const containers = {
+        'Daun': document.getElementById('group-daun'),
+        'Buah': document.getElementById('group-buah'),
+        'Lain-lain': document.getElementById('group-lain')
+    };
+
+    statusMsg.classList.remove('hidden');
+    statusMsg.textContent = 'Memuat Gejala dari database...';
+
+    try {
+        const res = await fetch(API_URL + '/api/gejala');
+        const data = await res.json();
+
+        if (!res.ok || data.error) throw new Error(data.error || data.message || 'Server error');
+
+        if (!data.length) {
+            statusMsg.innerHTML = `<p class="text-yellow-600 font-bold p-4">Database Gejala Kosong!</p>`;
+            return;
+        }
+
+        statusMsg.classList.add('hidden');
+        Object.values(containers).forEach(c => c.innerHTML = '');
+
+        // Kelompokkan gejala ke 3 kategori, fallback jika category null/empty
+        const grouped = { 'Daun': [], 'Buah': [], 'Lain-lain': [] };
+        data.forEach(g => {
+            const cat = (g.category?.trim().toLowerCase() || '');
+            if (cat.includes('daun')) grouped['Daun'].push(g);
+            else if (cat.includes('buah')) grouped['Buah'].push(g);
+            else grouped['Lain-lain'].push(g);
+        });
+
+        for (const key in grouped) {
+            const list = grouped[key];
+            if (!list.length) continue;
+
+            containers[key].innerHTML = `
+                <h2 class="text-xl font-bold text-gray-800 mt-6 mb-3 p-2 border-b-2 border-chili-primary">${key}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    ${list.map(g => `
+                        <label class="checkbox-label p-4 bg-white border border-gray-200 hover:border-gray-400 rounded cursor-pointer flex gap-2 shadow-sm transition items-center">
+                            <input type="checkbox" value="${g.id || ''}" class="w-5 h-5 text-chili-primary border-gray-300 rounded focus:ring-0">
+                            <span class="flex-grow">${g.text || 'Deskripsi tidak tersedia'}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+    } catch (error) {
+        console.error("Error saat memuat gejala:", error);
+        statusMsg.classList.remove('hidden');
+        statusMsg.innerHTML = `<p class="text-red-500 font-bold p-4">⚠️ ERROR: Gagal memuat gejala (${error.message})</p>`;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadSymptoms);
+
+document.getElementById('diagnoseBtn').onclick = async () => {
+    const errorMsg = document.getElementById('errorMsg');
+    const selected = [...document.querySelectorAll('#symptomsGroupContainer input:checked')].map(cb => cb.value);
+
+    if (!selected.length) {
+        errorMsg.classList.remove('hidden');
+        return;
+    }
+
+    errorMsg.classList.add('hidden');
+    const diagnoseBtn = document.getElementById('diagnoseBtn');
+    const originalText = diagnoseBtn.textContent;
+    diagnoseBtn.disabled = true;
+    diagnoseBtn.textContent = 'Memproses...';
+
+    try {
+        const res = await fetch(API_URL + '/api/diagnosis', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ symptoms: selected })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.diagnoses) throw new Error(data.error || data.message || 'Proses inferensi gagal.');
+
+        localStorage.setItem('diagnosisResult', JSON.stringify(data));
+        window.location.href = 'hasil.html';
+
+    } catch (err) {
+        alert(`Diagnosis gagal: ${err.message}. Cek konsol browser untuk detail.`);
+        console.error("Error pada saat diagnosis:", err);
+    } finally {
+        diagnoseBtn.disabled = false;
+        diagnoseBtn.textContent = originalText;
+    }
+};
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
